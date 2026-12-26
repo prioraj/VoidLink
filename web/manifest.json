@@ -1,0 +1,9 @@
+{
+  "name": "VoidLink",
+  "short_name": "VoidLink",
+  "description": "Private LAN remote desktop and file manager by PRxVoidBorn",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}

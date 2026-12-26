@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en" data-mode="AMOLED" data-accent="Green">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes,viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>VoidLink</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Minimal Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span id="statusDot" class="status-dot offline" aria-hidden="true"></span>
+        <h1>VoidLink</h1>
+      </div>
+      <div class="topbar-right">
+        <span id="hudStats" class="hud-pill mono tiny hidden">-- fps · -- ms</span>
+        <span id="connLabel" class="conn-pill tiny">Offline</span>
+        <button id="settingsBtn" class="sliders-btn" type="button" aria-label="Settings" title="Settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2" fill="currentColor"/>
+            <line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2" fill="currentColor"/>
+            <line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Calm Segmented Top Nav -->
+    <nav id="topNav" class="seg-nav glass hidden" aria-label="Primary navigation">
+      <button class="nav-btn active" data-tab="homeView" type="button">Home</button>
+      <button class="nav-btn" data-tab="filesView" type="button">Files</button>
+      <button class="nav-btn" data-tab="systemView" type="button">System</button>
+    </nav>
+
+    <main class="main-view">
+      <!-- Pairing View -->
+      <section id="pairView" class="panel glass">
+        <h2>Connect to PC</h2>
+        <p class="muted small">Enter the 6-character code from VoidLink on Windows, or scan its QR code.</p>
+        <div class="pair-form">
+          <input id="pairCodeInput" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ABC234" aria-label="Pairing code" />
+          <input id="deviceNameInput" type="text" maxlength="32" value="Phone" placeholder="Device name" aria-label="Device name" />
+          <button id="pairSubmitBtn" class="btn primary" type="button">Pair</button>
+          <button id="reconnectBtn" class="btn ghost hidden" type="button">Reconnect</button>
+          <button id="nativeScanBtn" class="btn ghost hidden" type="button">Scan QR</button>
+        </div>
+        <p id="pairError" class="error-text" role="alert"></p>
+        <p id="tlsPinText" class="muted tiny mono"></p>
+      </section>
+
+      <!-- HOME TAB (Ultra-clean: Desktop + 4 controls + Keyboard + 2x2 Monitor) -->
+      <section id="homeView" class="view hidden">
+        <div id="viewportShell" class="panel glass viewport-card">
+          <div id="canvasStage" class="canvas-stage">
+            <canvas id="desktopCanvas" width="1280" height="720"></canvas>
+            <div id="stageOverlay" class="stage-overlay hidden">Waiting for stream…</div>
+            <button id="fsExitBtn" class="fs-exit hidden" type="button">Exit</button>
+            <button id="fsShowBarBtn" class="fs-show-bar hidden" type="button">Controls</button>
+          </div>
+
+          <div class="ctl-strip">
+            <button id="modeToggleBtn" class="ctl-btn" type="button">Touch</button>
+            <button id="dragToggleBtn" class="ctl-btn" type="button">Drag</button>
+            <button id="rightClickBtn" class="ctl-btn" type="button">Right</button>
+            <button id="zoomPillBtn" class="ctl-btn mono hidden" type="button" title="Reset zoom">1.0×</button>
+            <button id="fullscreenBtn" class="ctl-btn" type="button" title="Fullscreen">⛶</button>
+          </div>
+
+          <details class="accordion subtle-acc">
+            <summary>Keyboard &amp; shortcuts</summary>
+            <div class="kb-body">
+              <div class="kb-row">
+                <input id="textInput" type="text" placeholder="Type on PC…" autocomplete="off" />
+                <button id="sendTextBtn" class="btn primary" type="button">Send</button>
+              </div>
+              <div class="key-grid">
+                <button class="key-btn" data-key="enter" type="button">Enter</button>
+                <button class="key-btn" data-key="backspace" type="button">Backspace</button>
+                <button class="key-btn" data-key="tab" type="button">Tab</button>
+                <button class="key-btn" data-key="esc" type="button">Esc</button>
+                <button class="key-btn" data-key="space" type="button">Space</button>
+                <button class="key-btn" data-key="left" type="button">←</button>
+                <button class="key-btn" data-key="up" type="button">↑</button>
+                <button class="key-btn" data-key="right" type="button">→</button>
+                <button class="key-btn" data-key="down" type="button">↓</button>
+                <button class="key-btn" data-combo="copy" type="button">Copy</button>
+                <button class="key-btn" data-combo="paste" type="button">Paste</button>
+                <button class="key-btn" data-combo="undo" type="button">Undo</button>
+                <button class="key-btn" data-combo="select_all" type="button">All</button>
+                <button class="key-btn" data-combo="desktop" type="button">Desktop</button>
+                <button class="key-btn" data-combo="switch" type="button">Switch</button>
+                <button class="key-btn" data-key="win" type="button">Win</button>
+                <button class="key-btn" data-combo="close" type="button">Alt+F4</button>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Calm 2x2 Monitor Strip on Home -->
+        <div class="stats-grid">
+          <div class="stat-card glass"><span class="muted tiny">CPU</span><strong id="homeCpu" class="stat-val">--%</strong></div>
+          <div class="stat-card glass"><span class="muted tiny">Memory</span><strong id="homeRam" class="stat-val">--</strong></div>
+          <div class="stat-card glass"><span class="muted tiny">GPU</span><strong id="homeGpu" class="stat-val">--</strong></div>
+          <div class="stat-card glass"><span class="muted tiny">GPU Temp</span><strong id="homeGpuTemp" class="stat-val">--</strong></div>
+        </div>
+      </section>
+
+      <!-- FILES TAB -->
+      <section id="filesView" class="view hidden">
+        <div class="panel glass">
+          <div class="row gap wrap">
+            <label class="btn primary file-btn">
+              Send
+              <input id="uploadPicker" type="file" multiple hidden />
+            </label>
+            <button id="refreshFilesBtn" class="btn ghost" type="button">Refresh</button>
+            <button id="filesMoreBtn" class="btn ghost" type="button">More</button>
+          </div>
+          <div id="filesMoreMenu" class="row gap wrap hidden" style="margin-top:8px;">
+            <button id="newFolderBtn" class="chip-btn" type="button">New folder</button>
+          </div>
+
+          <div id="breadcrumb" class="breadcrumb muted small">Shared /</div>
+
+          <div class="row gap files-toolbar">
+            <button id="upDirBtn" class="chip-btn" type="button" title="Up">↑</button>
+            <input id="fileSearch" type="search" placeholder="Search…" aria-label="Search files" />
+            <select id="fileSort" aria-label="Sort files">
+              <option value="name">Name</option>
+              <option value="size">Size</option>
+              <option value="modified">Date</option>
+              <option value="type">Type</option>
+            </select>
+          </div>
+
+          <div id="fileList" class="file-list"></div>
+        </div>
+
+        <div class="panel glass">
+          <h3>Transfers</h3>
+          <div id="transferList" class="transfer-list muted small">No active transfers.</div>
+        </div>
+      </section>
+
+      <!-- SYSTEM TAB -->
+      <section id="systemView" class="view hidden">
+        <div class="stats-grid">
+          <div class="stat-card glass"><span class="muted tiny">CPU</span><strong id="sysCpu" class="stat-val">--%</strong></div>
+          <div class="stat-card glass"><span class="muted tiny">Memory</span><strong id="sysRam" class="stat-val">--</strong></div>
+          <div class="stat-card glass"><span class="muted tiny">Disk</span><strong id="sysDisk" class="stat-val">--%</strong></div>
+          <div class="stat-card glass"><span class="muted tiny">Uptime</span><strong id="sysUptime" class="stat-val">--</strong></div>
+          <div class="stat-card glass"><span class="muted tiny">CPU Temp</span><strong id="sysCpuTemp" class="stat-sub">No sensor exposed</strong></div>
+          <div class="stat-card glass"><span class="muted tiny">GPU Temp</span><strong id="sysGpuTemp" class="stat-sub">No sensor exposed</strong></div>
+          <div class="stat-card glass"><span class="muted tiny">GPU Usage</span><strong id="sysGpu" class="stat-val">--</strong></div>
+          <div class="stat-card glass"><span class="muted tiny">Network</span><strong id="sysNet" class="stat-sub">--</strong></div>
+        </div>
+
+        <div class="panel glass">
+          <details class="accordion subtle-acc">
+            <summary>Processes</summary>
+            <div class="acc-body">
+              <div class="row between" style="margin-bottom:8px;">
+                <span class="muted tiny">Top memory consumers</span>
+                <button id="refreshProcBtn" class="chip-btn" type="button">Refresh</button>
+              </div>
+              <div id="procList" class="proc-list muted small"></div>
+            </div>
+          </details>
+
+          <details class="accordion subtle-acc" style="margin-top:8px;">
+            <summary>Power</summary>
+            <div class="acc-body">
+              <div class="row gap wrap">
+                <button class="btn ghost" data-power="lock" type="button">Lock</button>
+                <button class="btn ghost" data-power="sleep" type="button">Sleep</button>
+                <button class="btn danger" data-power="restart" type="button">Restart</button>
+                <button class="btn danger" data-power="shutdown" type="button">Shutdown</button>
+                <button id="cancelPowerBtn" class="btn ghost hidden" type="button">Cancel</button>
+              </div>
+              <p id="powerStatus" class="muted tiny"></p>
+            </div>
+          </details>
+
+          <details class="accordion subtle-acc" style="margin-top:8px;">
+            <summary>Stream profiler</summary>
+            <div class="acc-body">
+              <div class="row between" style="margin-bottom:4px;">
+                <span class="muted tiny">Backend</span>
+                <span id="profBackend" class="accent-tag mono tiny">--</span>
+              </div>
+              <div id="profilerLine" class="mono tiny muted">Capture: -- · Encode: -- · Host: -- · Decode: --</div>
+            </div>
+          </details>
+        </div>
+
+        <button id="disconnectBtn" class="btn ghost" type="button" style="align-self:flex-start;">Disconnect</button>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section id="settingsView" class="view hidden">
+        <div class="panel glass settings-card">
+          <div class="row between">
+            <h2>Settings</h2>
+            <button id="settingsBackBtn" class="btn ghost" type="button">Done</button>
+          </div>
+
+          <div class="setting-box">
+            <h3>Appearance</h3>
+            <div class="mode-row" id="modeChoices">
+              <button class="mode-btn" data-mode-pick="Light" type="button">Light</button>
+              <button class="mode-btn" data-mode-pick="Dark" type="button">Dark</button>
+              <button class="mode-btn" data-mode-pick="AMOLED" type="button">AMOLED</button>
+            </div>
+            <div class="row between" style="margin:12px 0 8px;">
+              <span class="small muted">Accent</span>
+              <span id="accentLabel" class="accent-tag small">Green</span>
+            </div>
+            <div class="accent-row" id="accentChoices">
+              <button class="accent-dot" data-accent-pick="Red" style="--sw:#f87171" title="Red" type="button"></button>
+              <button class="accent-dot" data-accent-pick="Orange" style="--sw:#fb923c" title="Orange" type="button"></button>
+              <button class="accent-dot" data-accent-pick="Yellow" style="--sw:#fde047" title="Yellow" type="button"></button>
+              <button class="accent-dot" data-accent-pick="Green" style="--sw:#4ade80" title="Green" type="button"></button>
+              <button class="accent-dot" data-accent-pick="Blue" style="--sw:#60a5fa" title="Blue" type="button"></button>
+              <button class="accent-dot" data-accent-pick="Violet" style="--sw:#c084fc" title="Violet" type="button"></button>
+              <button class="accent-dot" data-accent-pick="Indigo" style="--sw:#818cf8" title="Indigo" type="button"></button>
+            </div>
+          </div>
+
+          <details class="accordion subtle-acc">
+            <summary>Streaming</summary>
+            <div class="acc-body">
+              <label class="field">
+                <span>Resolution</span>
+                <select id="resolutionSelect">
+                  <option value="720p">720p</option>
+                  <option value="900p">900p</option>
+                  <option value="1080p">1080p</option>
+                  <option value="1440p">1440p</option>
+                  <option value="native">Native</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Quality</span>
+                <select id="presetSelect">
+                  <option value="Performance">Performance</option>
+                  <option value="Balanced">Balanced</option>
+                  <option value="Sharp">Sharp</option>
+                  <option value="Preview">Preview</option>
+                </select>
+              </label>
+            </div>
+          </details>
+
+          <details class="accordion subtle-acc">
+            <summary>Rotation</summary>
+            <div class="acc-body">
+              <label class="toggle-row">
+                <span>Fullscreen follows phone</span>
+                <input id="sensorFullscreenChk" type="checkbox" checked />
+              </label>
+              <label class="toggle-row">
+                <span>PC matches phone in fullscreen</span>
+                <input id="syncPcRotateChk" type="checkbox" checked />
+              </label>
+              <p class="muted tiny" style="margin:4px 0 10px;">Works with phone Auto-rotate OFF. Exiting fullscreen restores the PC.</p>
+              <div class="row gap wrap">
+                <button class="chip-btn" data-rot="0" type="button">0°</button>
+                <button class="chip-btn" data-rot="1" type="button">90°</button>
+                <button class="chip-btn" data-rot="2" type="button">180°</button>
+                <button class="chip-btn" data-rot="3" type="button">270°</button>
+                <button class="chip-btn accent-soft" data-rot="restore" type="button">Restore</button>
+              </div>
+              <p id="rotationStatus" class="muted tiny" style="margin:8px 0 0;"></p>
+            </div>
+          </details>
+
+          <details class="accordion subtle-acc">
+            <summary>Connection</summary>
+            <div class="acc-body">
+              <p id="deviceIdLine" class="muted tiny mono" style="margin:0 0 8px;">LAN-only mode</p>
+              <div class="row gap wrap">
+                <button id="settingsScanBtn" class="btn primary hidden" type="button">Scan QR</button>
+                <button id="settingsReconnectBtn" class="btn ghost" type="button">Reconnect</button>
+                <button id="unpairBtn" class="btn danger" type="button">Revoke</button>
+              </div>
+            </div>
+          </details>
+
+          <p class="muted tiny" style="margin:10px 0 0;text-align:center;">VoidLink 0.4 · PRxVoidBorn</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Preview Modal -->
+  <div id="previewModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass">
+      <div class="row between">
+        <strong id="previewTitle">Preview</strong>
+        <button id="closePreviewBtn" class="btn ghost" type="button">Close</button>
+      </div>
+      <div id="previewBody" class="preview-body"></div>
+    </div>
+  </div>
+
+  <script src="/transfers.js"></script>
+  <script src="/controller.js"></script>
+</body>
+</html>

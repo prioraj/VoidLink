@@ -1,0 +1,14 @@
+.venv/
+.android-build/
+build/
+build-win/
+release-output/
+__pycache__/
+*.pyc
+*.spec
+*.log
+*.jks
+*.pass
+*.dat
+*.dpapi
+settings.json
