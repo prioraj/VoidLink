@@ -6,6 +6,16 @@ Created by **PRxVoidBorn**
 
 A private, lightweight, account-free remote desktop controller and file manager for Windows and Android over your local Wi-Fi/Ethernet network. Zero cloud relays, zero subscriptions.
 
+## Screenshots
+
+| Home (AMOLED) | Files (AMOLED) |
+| :---: | :---: |
+| <img src="docs/screenshots/home-amoled.png" alt="VoidLink Home view in AMOLED theme" width="280" /> | <img src="docs/screenshots/files-amoled.png" alt="VoidLink Files view in AMOLED theme" width="280" /> |
+| **System & Profiler (AMOLED)** | **Settings & Rotation (Dark)** |
+| <img src="docs/screenshots/system-amoled.png" alt="VoidLink System view with expanded stream profiler" width="280" /> | <img src="docs/screenshots/settings-dark.png" alt="VoidLink Settings view in Dark theme" width="280" /> |
+
+> *All screenshots are rendered with synthetic demo data — no personal desktop content, files, or LAN addresses are included.*
+
 ## Highlights
 
 - **Fast DXGI + OpenCV streaming** — GPU Desktop Duplication (`dxcam`, `target_fps=60` ring buffer) with OpenCV SIMD resize & JPEG encoding, automatic `mss` fallback, and zero-Base64 binary WebSocket frames decoded via `createImageBitmap()`. Measured **40–48 FPS** live over home Wi-Fi (`1.15 ms` capture, `6.25 ms` total host time on RX 5600 XT).
